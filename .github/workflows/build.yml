@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
 
     steps:
       - name: Checkout repository
@@ -17,34 +17,28 @@ jobs:
       - name: Extract source ZIP
         shell: pwsh
         run: |
-          $zip = "VOXKEY-AI-VST3-Source-v0.2.zip"
-          if (!(Test-Path $zip)) {
-            throw "Source ZIP not found: $zip"
-          }
-          Expand-Archive -Path $zip -DestinationPath source -Force
+          Expand-Archive "VOXKEY-AI-VST3-Source-v0.2.zip" source -Force
 
-      - name: Locate CMakeLists.txt
+      - name: Locate source
         shell: pwsh
         run: |
-          $cmakeFile = Get-ChildItem -Path source -Filter CMakeLists.txt -Recurse |
+          $file = Get-ChildItem source -Filter CMakeLists.txt -Recurse |
             Select-Object -First 1
-          if (!$cmakeFile) {
-            throw "CMakeLists.txt was not found inside the source ZIP."
-          }
-          "SOURCE_DIR=$($cmakeFile.Directory.FullName)" |
-            Out-File -FilePath $env:GITHUB_ENV -Append
+          if (!$file) { throw "CMakeLists.txt not found" }
+          "SOURCE_DIR=$($file.Directory.FullName)" |
+            Out-File $env:GITHUB_ENV -Append
 
       - name: Configure CMake
-        run: cmake -S "$env:SOURCE_DIR" -B build -G "Visual Studio 17 2022" -A x64
+        shell: pwsh
+        run: |
+          cmake -S "$env:SOURCE_DIR" -B build -G "Visual Studio 17 2022" -A x64
 
-      - name: Build VST3 and Standalone
+      - name: Build
         run: cmake --build build --config Release --parallel
 
-      - name: Upload VST3 and Standalone
+      - name: Upload build
         uses: actions/upload-artifact@v4
         with:
           name: VOXKEY-AI-Windows-x64
-          path: |
-            build/**/Release/VST3/**
-            build/**/Release/Standalone/**
+          path: build/**/Release/**
           if-no-files-found: error
