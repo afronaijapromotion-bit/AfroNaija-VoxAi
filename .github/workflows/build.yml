@@ -15,7 +15,7 @@ jobs:
       - name: Extract source ZIP
         shell: pwsh
         run: |
-          $zip = "VOXKEY-AI-VST3-Source-v0.4.zip"
+          $zip = "VOXKEY-AI-VST3-Source-v0.5.zip"
           if (!(Test-Path $zip)) { throw "Source ZIP not found: $zip" }
           Expand-Archive -Path $zip -DestinationPath source -Force
 
