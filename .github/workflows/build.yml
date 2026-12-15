@@ -8,7 +8,6 @@ on:
 jobs:
   build:
     runs-on: windows-2022
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -16,10 +15,8 @@ jobs:
       - name: Extract source ZIP
         shell: pwsh
         run: |
-          $zip = "VOXKEY-AI-VST3-Source-v0.3.zip"
-          if (!(Test-Path $zip)) {
-            throw "Source ZIP not found: $zip"
-          }
+          $zip = "VOXKEY-AI-VST3-Source-v0.4.zip"
+          if (!(Test-Path $zip)) { throw "Source ZIP not found: $zip" }
           Expand-Archive -Path $zip -DestinationPath source -Force
 
       - name: Locate CMakeLists.txt
@@ -38,7 +35,7 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      - name: Upload VST3 and Standalone
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: VOXKEY-AI-Windows-x64
