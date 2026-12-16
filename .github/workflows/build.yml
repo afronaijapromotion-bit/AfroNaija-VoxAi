@@ -6,33 +6,30 @@ on:
     branches: [ main ]
 
 jobs:
-  build:
+  build-windows-x64:
     runs-on: windows-2022
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract source ZIP
+      - name: Extract VOXKEY AI source archive
         shell: pwsh
         run: |
-          $zip = "VOXKEY-AI-VST3-Source-v0.5.zip"
+          $zip = "VOXKEY-AI-Source-v1.0.zip"
           if (!(Test-Path $zip)) { throw "Source ZIP not found: $zip" }
           Expand-Archive -Path $zip -DestinationPath source -Force
 
-      - name: Locate CMakeLists.txt
+      - name: Locate CMake project
         shell: pwsh
         run: |
-          $file = Get-ChildItem -Path source -Filter CMakeLists.txt -Recurse |
-            Select-Object -First 1
-          if (!$file) { throw "CMakeLists.txt not found in source ZIP" }
-          "SOURCE_DIR=$($file.Directory.FullName)" |
-            Out-File -FilePath $env:GITHUB_ENV -Append
+          $cmake = Get-ChildItem -Path source -Filter CMakeLists.txt -Recurse | Select-Object -First 1
+          if (!$cmake) { throw "CMakeLists.txt not found in source ZIP" }
+          "SOURCE_DIR=$($cmake.Directory.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Configure CMake
-        shell: pwsh
+      - name: Configure Windows x64
         run: cmake -S "$env:SOURCE_DIR" -B build -G "Visual Studio 17 2022" -A x64
 
-      - name: Build
+      - name: Build VST3 and Standalone
         run: cmake --build build --config Release --parallel
 
       - name: Upload build artifacts
